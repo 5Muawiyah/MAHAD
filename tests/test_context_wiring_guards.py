@@ -42,6 +42,26 @@ def test_each_shortcut_is_paired_with_the_handler_its_button_uses():
                    "_btn_help.clicked.connect(self._show_help)"):
         assert wiring in src, wiring                      # the button and the key share one slot
 
+
+def test_symbol_and_timeframe_intents_ride_queued_signals():
+    src = _src("mahad/ui/main_window.py")
+    assert "_select_symbol = Signal(str)" in src and "_set_timeframe = Signal(str)" in src
+    assert "self._select_symbol.connect(self._worker.select_symbol)" in src
+    assert "self._set_timeframe.connect(self._worker.set_timeframe)" in src
+    block = src.split("def _fire_switch", 1)[1].split("\n    def ", 1)[0]
+    assert "self._select_symbol.emit(sym)" in block and "self._set_timeframe.emit(tf)" in block
+    assert "self._worker.select_symbol(" not in block   # never a direct call from the window thread
+    assert "self._worker.set_timeframe(" not in block
+
+
+def test_the_worker_quits_its_thread_from_the_stop_slot():
+    src = _src("mahad/ui/main_window.py")
+    block = src.split("def closeEvent", 1)[1].split("\n    def ", 1)[0]
+    assert "self._stop_worker.emit()" in block and "self._thread.quit()" not in block
+    stop = _src("mahad/worker/poll.py").split("def stop(self)", 1)[1].split("\n    @Slot", 1)[0]
+    assert "QThread.currentThread()" in stop and "thread.quit()" in stop
+
+
 def test_timeframe_shortcut_drives_the_same_intent_path():
     src = _src("mahad/ui/main_window.py")
     block = src.split("def _timeframe_shortcut", 1)[1].split("\n    def ", 1)[0]
@@ -143,6 +163,18 @@ def test_worker_never_stores_the_key_value():
     assert "_ctx_has_key" in src                          # presence only, not the value
     # key is read locally in the refresh and passed straight through; no attribute holds it
     assert "self._key" not in src and "self._api_key" not in src
+
+
+def test_no_worker_attribute_holds_the_key_value(monkeypatch, tmp_path):
+    from mahad.worker import PollWorker
+    monkeypatch.setenv("FRED_API_KEY", "SUPERSECRETVALUE")
+    w = PollWorker(symbol="AAPL", timeframe="1d", db_url=f"sqlite:///{tmp_path / 'k.db'}")
+    w._open_repo()
+    w._refresh_context("vix", now=1000.0)              # the one path that reads the key
+    held = [name for name, value in vars(w).items() if "SUPERSECRETVALUE" in repr(value)]
+    assert not held, held
+    assert w._ctx_has_key is True                      # presence is remembered, the value is not
+    w.stop()
 
 
 def test_readme_carries_the_context_copy():

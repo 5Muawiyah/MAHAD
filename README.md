@@ -2,7 +2,7 @@
 
 # MAHAD
 
-### A desktop market-risk workstation for live stock and crypto markets
+### A desktop risk tool for live stock and crypto markets
 
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue) &nbsp;[![tests](https://github.com/5Muawiyah/MAHAD/actions/workflows/tests.yml/badge.svg)](https://github.com/5Muawiyah/MAHAD/actions/workflows/tests.yml) &nbsp;![Built with](https://img.shields.io/badge/built%20with-PySide6%20%2F%20Qt-41cd52)
 
@@ -12,23 +12,27 @@
 
 <p align="center"><i>One window: a live price chart, a watchlist, the risk panel, and a simulated portfolio with live profit and loss.</i></p>
 
-**Start here:** the [plain-English overview](docs/overview.md) if you are not technical, or the [technical guide](docs/architecture.md) if you are.
+Readers who are not technical can start with the [plain-English overview](docs/overview.md); the [technical guide](docs/architecture.md) is for engineers.
 
 | Document | What it covers |
 |---|---|
 | [Overview](docs/overview.md) | what MAHAD is, a tour of the screens, what the numbers mean |
-| [Technical guide](docs/architecture.md) | how the code is split into layers, the background thread that does the work, the database, the eight data sources, the tests |
-| [Requirements](docs/requirements.md) | what the program must do and how well, the user journeys with their acceptance checks, and which test proves each point |
-| [Data dictionary](docs/data-dictionary.md) | the database's tables and columns, the provider fields, the derived figures, the report file |
+| [Technical guide](docs/architecture.md) | how the code is split into layers, the line of work that runs behind the window, the database, the eight data sources, the tests |
+| [Requirements](docs/requirements.md) | what the program must do and how well, the user journeys with the checks each must pass, and which test proves each point |
+| [Data dictionary](docs/data-dictionary.md) | the database's tables and columns, the fields each data source sends, the derived figures, the report file |
 | [Risk methodology](docs/risk-methodology.md) | every formula and convention |
 | [Verification](docs/verification.md) | the hand-worked answers the tests check the formulas against |
 | [Glossary](docs/glossary.md) | the terms, in plain English |
 
-MAHAD (Multi-Asset Heuristic Analytics Dashboard: several asset classes, the practical rules of thumb a bank's risk team works by, one screen) is a desktop risk tool that runs on live market data. It charts stocks and crypto, runs a simulated USD portfolio with live profit and loss, and computes the market-risk figures described below. The portfolio is a simulation, so MAHAD holds no broker or trading credentials and never places a real order.
+MAHAD is a desktop risk tool that runs on live market data. The name, Multi-Asset Heuristic Analytics Dashboard, means several kinds of asset (shares and crypto), a bank risk team's rules of thumb, one screen. It charts stocks and crypto, runs a simulated USD portfolio with live profit and loss, and computes the market-risk figures described below. The portfolio is a simulation, so MAHAD holds no broker or trading credentials and never places a real order.
 
 ## Highlights
 
-The window shows one symbol's price chart (a symbol is the short code for a share or a crypto pair, such as AAPL or BTC/USD) with two indicators drawn over it, a pair of moving averages (smoothed lines of recent prices) and the RSI (relative strength index, a momentum gauge), in bars (slices of time) from one minute to one month. A watchlist follows several stocks and crypto pairs at once. Simulated buy and sell orders move a virtual USD portfolio whose cash, positions and profit and loss update at once. The risk panel computes the standard measures of how much the portfolio could lose on a bad day and how sure that estimate is, each defined in the [glossary](docs/glossary.md) and explained in the [overview](docs/overview.md). Market context tiles give the backdrop: US Treasury yields (what US government bonds pay), the VIX index of expected market volatility (volatility is the typical size of a day's move, as a percentage), the crypto Fear & Greed index (a daily crypto sentiment score from 0, extreme fear, to 100, extreme greed) and the two UK rates. Alerts fire once when a price or indicator condition is met, and a command palette lists every command with its shortcut.
+MAHAD puts a live price chart, a watchlist, a simulated portfolio and a risk panel in one window. The chart shows one symbol in bars, slices of time from one minute to one month. A symbol is the short code for a share, such as AAPL, or for a crypto pair such as BTC/USD, a coin priced in a currency. Three indicator lines go with it: two moving averages (smoothed lines of recent prices) over the price, and the RSI (relative strength index, a momentum gauge) beneath it.
+
+Because the portfolio is simulated, a buy or sell order moves virtual USD only, and cash, positions (the shares and coins held) and profit and loss update at once.
+
+On the right, the risk panel computes the standard measures of how much the portfolio could lose on a bad day and how sure that estimate is, each defined in the [glossary](docs/glossary.md) and explained in the [overview](docs/overview.md). Market context tiles give the backdrop: US Treasury yields (what US government bonds pay) and the VIX index of expected market volatility (the typical size of a day's move, as a percentage). The other tiles carry the crypto Fear & Greed index (a daily sentiment score from 0, extreme fear, to 100, extreme greed) and the two UK rates, SONIA (the rate banks pay to borrow pounds from each other overnight) and the Bank Rate (the Bank of England's base rate). Alerts fire once when a price or indicator condition is met; a command palette lists every command with its shortcut.
 
 ## A closer look
 
@@ -36,13 +40,13 @@ The window shows one symbol's price chart (a symbol is the short code for a shar
 
 <p align="center"><img src="docs/images/chart.png" alt="Price chart with SMA, EMA, and RSI" width="92%"></p>
 
-The price chart carries a simple and an exponential moving average (SMA and EMA) and the relative strength index (RSI), and switches across bar sizes from one minute to one month. The indicator lines are drawn only on completed price bars, so the newest, still-changing bar never makes them flicker.
+The price chart carries a simple and an exponential moving average (SMA and EMA, the exponential one leaning on the most recent bars) and the relative strength index (RSI), and switches across bar sizes from one minute to one month. The indicator lines are drawn only on completed price bars, so the newest, still-changing bar never makes them flicker.
 
 ### Watchlist
 
 <img src="docs/images/watchlist.png" alt="Watchlist" width="300" align="right">
 
-Follow stocks and crypto side by side; the badge counts them (five here, three in view). Each row shows the latest price, and clicking one makes it the active symbol on the chart. Crypto needs no API key (a free sign-up code; see API keys below) and updates around the clock, so a live BTC/USD chart appears within seconds of selecting it.
+Follow stocks and crypto side by side; the badge counts them (five here, three in view). Each row shows the latest price, and clicking one makes it the active symbol on the chart. Crypto needs no key at all and updates around the clock, so a live BTC/USD chart appears within seconds of selecting it.
 
 <br clear="all">
 
@@ -50,7 +54,7 @@ Follow stocks and crypto side by side; the badge counts them (five here, three i
 
 <img src="docs/images/risk-analytics.png" alt="Risk analytics panel" width="330" align="right">
 
-On the simulated portfolio the panel computes [Value-at-Risk](docs/glossary.md) (the loss a bad day could reach, read from past days or from a bell curve), Expected Shortfall (the average loss beyond it) and each holding's share of the total risk (component VaR). Beta says how much the portfolio moves with the market, and the Sharpe and Sortino ratios give the return per unit of variation. A smoothed volatility (EWMA, an exponentially weighted moving average that leans on recent days), concentration (how much sits in the largest holdings) and a correlation heatmap (how closely the holdings move together) describe how the portfolio is spread. A backtest counts how often losses beat the VaR and shows the result as the Basel traffic light, the supervisors' green, yellow and red reading, with the Kupiec statistical check in the row's tooltip. Replays of dated shocks such as the 2020 COVID crash show what past crises would have cost. Every figure is labelled with the period it covers (its window) and the price history it is measured on (its basis), so the same holding's different percentages are never ambiguous.
+On the simulated portfolio the panel computes [Value-at-Risk](docs/glossary.md#value-at-risk-var) (VaR, the loss a bad day could reach, read from past days or from a bell curve), Expected Shortfall (the average loss on the days at or beyond it) and each position's share of the total risk (component VaR). Beta says how much the portfolio moves with the market, and the Sharpe and Sortino ratios give the return per unit of variation. A smoothed volatility (EWMA, an exponentially weighted moving average that leans on recent days) and concentration (how much sits in the largest positions) describe how the portfolio is spread. A correlation grid colours how closely the positions move together. A backtest counts how often losses breach the VaR and shows the result as the Basel traffic light (the international bank supervisors' green, yellow and red reading). The Kupiec test asks the same question statistically, and also flags a model that breaches too rarely; it sits in the note that appears when the mouse rests on the row. Replays of dated shocks such as the 2020 COVID crash show what past crises would have cost. Each block names the period it covers (its window), and each percentage says what it is a share of.
 
 <br clear="all">
 
@@ -92,7 +96,7 @@ The window is a PySide6 and Qt desktop application (Qt is the window toolkit and
 
 <p align="center"><img src="docs/images/architecture.svg" alt="The four layers, the providers and the database" width="100%"></p>
 
-The screen asks, a background thread does the work and reports back (a thread is a line of work that runs alongside the window's own). The window (the ui layer) renders and sends intents (requests such as add a symbol or place an order); one background worker thread fetches, computes and writes; the engine does the calculations in pure Python with no Qt, so the tests call it directly; the data layer wraps each of the eight providers (the market data sources) in an adapter (a small module that talks to one provider) that turns a failed fetch into a message rather than a crash, and owns the SQLite database file (a database held in one file). Each layer calls only the one below it, from the window down to the data layer, and the worker hands complete snapshots (the whole picture the window shows) back through Qt signals, the toolkit's messages between threads. The [technical guide](docs/architecture.md) has the diagrams and a map of the code's files.
+The screen asks, a background thread does the work and reports back; a thread is a line of work that runs alongside the window's own. The window, the ui layer (user interface), renders and sends intents, requests such as add a symbol or place an order. One background worker thread fetches, computes and writes. The engine does the calculations in plain Python with no Qt, so the tests call it directly. The data layer wraps each of the eight providers (the market data sources) in an adapter, a small module that talks to one provider and turns a failed fetch into a message, and it owns the SQLite database, which lives in one file. Each layer calls only the one below it, from the window down to the data layer, and the worker hands complete snapshots (the whole picture the window shows) back through Qt signals, the toolkit's messages between threads. The [technical guide](docs/architecture.md) has the diagrams and a map of the code's files.
 
 ## Report export
 
@@ -104,7 +108,7 @@ Writes the portfolio's risk figures to a CSV file (plain text that a spreadsheet
 
 ## Tech stack
 
-Python 3.11 to 3.13 · PySide6 / Qt · pyqtgraph · numpy · SQLite via SQLAlchemy. Live data from Finnhub and Tiingo (stocks), a keyless Kraken adapter (crypto), Frankfurter (the USD to GBP rate), the US Treasury, FRED, the Bank of England, and alternative.me (the Fear & Greed index).
+Python 3.11 to 3.13 · PySide6 / Qt · pyqtgraph (charting) · numpy (maths) · SQLite via SQLAlchemy (the database layer). Live data from Finnhub and Tiingo (stocks), a keyless Kraken adapter (crypto), Frankfurter (the USD to GBP rate), the US Treasury, FRED, the Bank of England, and alternative.me (the Fear & Greed index).
 
 ## Getting started
 
@@ -121,15 +125,15 @@ MAHAD launches fully keyless: crypto, the USD to GBP rate, Treasury yields, UK r
 
 ### API keys (optional, free)
 
-Live stock quotes and history, and the VIX tile, use free keys whose sign-up asks only for an email address. Without them MAHAD still runs, and the stock screens show a "needs a free key" message that points back here; everything keyless keeps working.
+Live stock quotes and history, and the VIX tile, use free keys. Without them MAHAD still runs, and the stock screens show a "needs a free key" message that points back here; everything keyless keeps working.
 
 | Key | What it adds | Where to get it (free) |
 |---|---|---|
 | `FINNHUB_API_KEY` | live US stock quotes | finnhub.io/register |
-| `TIINGO_API_KEY` | stock history, adjusted for dividends and splits | tiingo.com |
+| `TIINGO_API_KEY` | stock history, adjusted for dividends and splits (a split divides each share into several) | tiingo.com |
 | `FRED_API_KEY` | the VIX tile (optional) | fred.stlouisfed.org |
 
-Copy `.env.example` to `.env` and paste your keys in. The `.env` file stays out of the repository and never leaves your machine, and none of the keys can trade or move money. MAHAD uses the FRED API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.
+Copy `.env.example` to `.env` and paste your keys in. The `.env` file is never added to the public code and never leaves your machine, and none of the keys can trade or move money. MAHAD uses FRED's data service but is not endorsed or certified by the Federal Reserve Bank of St. Louis.
 
 ## Run the tests
 
@@ -142,4 +146,4 @@ The suite is headless (no network, no display): it covers the risk maths, the da
 
 ---
 
-<div align="center"><sub>Built by Muawiyah Jahanzaib as a solo project. MIT licensed. A simulated USD portfolio for analysis and learning, not investment advice.</sub></div>
+<div align="center"><sub>Built by Muawiyah Jahanzaib. MIT licensed. A simulated USD portfolio for analysis and learning, not investment advice.</sub></div>

@@ -10,7 +10,7 @@ from dataclasses import replace
 from decimal import Decimal
 from typing import Optional
 
-from PySide6.QtCore import QObject, QTimer, Signal, Slot
+from PySide6.QtCore import QObject, QThread, QTimer, Signal, Slot
 
 from mahad import config
 from mahad.data.context_view import (DataIntegrityView, FxRateView, SentimentTile, UkRatesTile,
@@ -39,7 +39,6 @@ log = logging.getLogger("mahad.worker")
 
 def _interrupted() -> bool:
     try:
-        from PySide6.QtCore import QThread
         t = QThread.currentThread()
         return bool(t is not None and t.isInterruptionRequested())
     except Exception:
@@ -191,6 +190,9 @@ class PollWorker(AlertsMixin, PortfolioMixin, DailyHistoryMixin, AnalyticsMixin,
             except Exception:
                 log.exception("error closing repository")
             self._repo = None
+        thread = QThread.currentThread()
+        if thread is self.thread():                   # a queued stop ends the loop after it, not before
+            thread.quit()
 
     @Slot()
     def request_poll(self) -> None:
@@ -203,9 +205,10 @@ class PollWorker(AlertsMixin, PortfolioMixin, DailyHistoryMixin, AnalyticsMixin,
     def _poll(self) -> None:
         if self._stop or _interrupted() or not self._symbol or self._source is None:
             return
-        if self._monotonic() < self._backoff_until:                # capped backoff
-            return                                                 # (timer ticks skipped; user
-        result = self._source.fetch(self._symbol, self._timeframe)  # intents clear the window)
+        # inside a capped backoff the timer ticks are skipped; a user intent clears the window
+        if self._monotonic() < self._backoff_until:
+            return
+        result = self._source.fetch(self._symbol, self._timeframe)
         _active_provider = "kraken" if is_crypto_symbol(self._symbol) else "finnhub"
         error_reason: Optional[str] = None
         if result.ok:
@@ -268,8 +271,8 @@ class PollWorker(AlertsMixin, PortfolioMixin, DailyHistoryMixin, AnalyticsMixin,
         sess_state: str
         sess_summary: str
         if self._symbol:                                  # session computed worker-side
-            asset_cls = "crypto" if "/" in self._symbol else "stock"
-            sess_state, sess_summary = session_line(asset_cls, time.time())
+            asset_cls = "crypto" if is_crypto_symbol(self._symbol) else "stock"
+            sess_state, sess_summary = session_line(asset_cls, self._wallclock())
         else:
             sess_state, sess_summary = "", ""
         snap = replace(snap, portfolio=self._build_portfolio_view(),

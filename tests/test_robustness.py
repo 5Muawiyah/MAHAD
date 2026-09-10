@@ -98,6 +98,7 @@ def test_is_valid_price_total():
 # --------------------------------------------------------------------------- #
 def test_kraken_adapter_returns_error_value(monkeypatch):
     src = KrakenSource()
+
     def _raise(url):
         raise OSError("network down")
     monkeypatch.setattr(src, "_get_json", _raise)
@@ -108,6 +109,7 @@ def test_kraken_adapter_returns_error_value(monkeypatch):
 
 def test_finnhub_adapter_returns_error_value(monkeypatch):
     src = FinnhubSource(key="k", budget=RateBudget(1000))
+
     def _raise(url):
         raise OSError("network down")
     monkeypatch.setattr(src, "_get_json", _raise)
@@ -283,6 +285,14 @@ def test_worker_poll_source_failure_keeps_last_good(tmp_path):
     assert w._last_quote.stale is True
     assert w.snapshot_ready.emissions, "a snapshot is still emitted on failure"
     w.stop()
+
+
+def test_stop_quits_the_thread_it_runs_on(tmp_path):
+    w = _worker(tmp_path)
+    thread = w.thread()                            # the stub thread every stub object lives on
+    before = thread.quit_calls
+    w.stop()
+    assert thread.quit_calls == before + 1         # the loop ends after the stop, not before it
 
 
 @pytest.mark.parametrize("payload", [

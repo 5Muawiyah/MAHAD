@@ -75,6 +75,25 @@ class QObject:
     def __init__(self, parent=None) -> None:
         self._parent = parent
 
+    def thread(self) -> QThread:
+        return _CURRENT_THREAD                  # every stub object lives on the one stub thread
+
+
+class QThread:
+    # only what the worker's stop touches
+    def __init__(self) -> None:
+        self.quit_calls = 0
+
+    def quit(self) -> None:
+        self.quit_calls += 1
+
+    @staticmethod
+    def currentThread() -> QThread:  # noqa: N802 (Qt API)
+        return _CURRENT_THREAD
+
+
+_CURRENT_THREAD = QThread()
+
 
 def install() -> bool:
     if os.environ.get("MAHAD_REAL_QT") == "1":
@@ -85,6 +104,7 @@ def install() -> bool:
     qtcore = types.ModuleType("PySide6.QtCore")
     qtcore.QObject = QObject
     qtcore.QTimer = QTimer
+    qtcore.QThread = QThread
     qtcore.Signal = Signal
     qtcore.Slot = Slot
     pyside = sys.modules.get("PySide6") or types.ModuleType("PySide6")
