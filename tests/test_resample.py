@@ -1,3 +1,4 @@
+# daily candles resampled into 3d, 1w and 1mo buckets
 from __future__ import annotations
 
 import datetime as dt
@@ -5,7 +6,7 @@ import datetime as dt
 from mahad.data.models import Candle
 from mahad.engine.resample import RESAMPLE_TIMEFRAMES, resample_daily_candles
 
-UTC = dt.timezone.utc
+UTC = dt.UTC
 
 
 def _day(y, m, d, o, h, lo, c, v=10.0):

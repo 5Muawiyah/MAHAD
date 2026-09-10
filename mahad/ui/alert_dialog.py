@@ -11,7 +11,7 @@ from mahad.config import EMA_PERIOD, RSI_PERIOD, SMA_PERIOD
 from mahad.engine.indicators import MAX_PERIOD, MIN_PERIOD
 from mahad.engine.signals import (CROSSOVER_TYPES, DOWN, PRICE_SMA_CROSS,
                                   PRICE_THRESHOLD, RSI_THRESHOLD, SMA_EMA_CROSS,
-                                  UP, AlertSpec, bars_needed_for, summary,
+                                  UP, AlertRule, bars_needed_for, summary,
                                   validate_params)
 from mahad.ui import theme
 
@@ -24,6 +24,13 @@ _CONDITIONS = [
 ]
 _TIP_NOTE = ("Tip: arm a price threshold just inside the live mark "
              "(use mark - 0.1%) - it fires within about one poll.")
+
+
+
+def _spin_value(box: QWidget) -> int:
+    spin = box.findChild(QSpinBox)
+    assert spin is not None
+    return spin.value()
 
 
 class AlertDialog(QDialog):
@@ -253,9 +260,9 @@ class AlertDialog(QDialog):
 
     def _raw_params(self) -> dict:
         ct = self._condition_type()
-        sma = self._sma.findChild(QSpinBox).value()
-        ema = self._ema.findChild(QSpinBox).value()
-        rsi = self._rsi.findChild(QSpinBox).value()
+        sma = _spin_value(self._sma)
+        ema = _spin_value(self._ema)
+        rsi = _spin_value(self._rsi)
         if ct == PRICE_SMA_CROSS:
             return {"sma_period": sma}
         if ct == SMA_EMA_CROSS:
@@ -278,15 +285,15 @@ class AlertDialog(QDialog):
             self._arm.setEnabled(False)
             return
         ok, params, reason = validate_params(ct, self._raw_params())
-        if not ok:
+        if not ok or params is None:
             self._error.setText(reason)
             self._error.show()
             self._arm.setEnabled(False)
             return
-        # warn if an identical spec has already fired this session
-        spec = AlertSpec(symbol=self._symbol, condition_type=ct, params=params,
+        # warn if an identical rule has already fired this session
+        rule = AlertRule(symbol=self._symbol, condition_type=ct, params=params,
                          direction=self._dir.currentData())
-        if (self._symbol, summary(spec)) in self._fired:
+        if (self._symbol, summary(rule)) in self._fired:
             self._error.hide()
             self._note.setText("this condition already fired - re-arm it from the Alerts tab")
             self._note.show()

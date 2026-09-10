@@ -1,3 +1,4 @@
+# the trading-day return series: alignment, weighting, exclusions and the worked vectors
 from __future__ import annotations
 
 import datetime as dt
@@ -10,7 +11,7 @@ from mahad.engine import returns as R
 
 def _ts(d: dt.date) -> float:
     return dt.datetime(d.year, d.month, d.day,
-                       tzinfo=dt.timezone.utc).timestamp()
+                       tzinfo=dt.UTC).timestamp()
 
 
 # hand-checked reference values, the answer key
