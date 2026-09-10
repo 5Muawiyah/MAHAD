@@ -58,9 +58,13 @@ The portfolio as a desk calls it: the cash and the positions the ledger holds.
 
 One bar of price history: the open, high, low and close over a period, with the volume traded. The last candle is usually still forming.
 
+### Chip
+
+A small rounded label on the panel that carries a state in words, such as the backtest zone reading "GREEN" with its count.
+
 ### CI
 
-Continuous integration: the GitHub Actions workflow in `.github/workflows/tests.yml` that runs the checks and the suite on every push, on Ubuntu and Windows across Python 3.11, 3.12 and 3.13.
+Continuous integration: the GitHub Actions workflow in `.github/workflows/tests.yml` that runs the checks and the suite on pushes to main and on pull requests, on Ubuntu and Windows across Python 3.11, 3.12 and 3.13.
 
 ### Component VaR
 
@@ -84,7 +88,7 @@ One divided by the HHI: the number of equal-sized positions that would give the 
 
 ### EMA
 
-Exponential moving average: a price average that weights recent bars more, seeded from the simple average of the first period. The chart overlays a 12-bar EMA by default.
+Exponential moving average: a price average that weights recent bars more, seeded from the simple average of the first period. The chart can overlay one, 12 bars by default once it is switched on.
 
 ### EWMA
 
@@ -228,7 +232,7 @@ A buy or sell that changes only the virtual portfolio. It fills at the live mark
 
 ### SMA
 
-Simple moving average: the plain average of the last n closing prices. The chart overlays a 20-bar SMA by default.
+Simple moving average: the plain average of the last n closing prices. The chart can overlay one, 20 bars by default once it is switched on.
 
 ### Snapshot
 

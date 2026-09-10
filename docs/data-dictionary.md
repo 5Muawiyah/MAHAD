@@ -8,7 +8,7 @@ The file is `~/.mahad/mahad.db`, opened in WAL mode with foreign keys on. Money 
 
 ### symbols
 
-One row per instrument the application has seen, watchlisted or not.
+One row per instrument currently known, watchlisted or not; the row is deleted when the symbol leaves the watchlist, which is why a trade's link is set to null rather than cascaded.
 
 | Column | Type | Meaning | Example |
 |---|---|---|---|
@@ -92,7 +92,7 @@ Unique on (portfolio_id, symbol_id).
 
 ### trades
 
-Rows are never updated or removed singly. The table is emptied in two ways, both only after a successful export: the trade-log panel's Clear control, which the worker honours only while the log still holds the exported count, and a reset that asked to clear the log. Each row carries its own symbol string so the CSV export needs no lookup in the symbols table.
+The application never rewrites or deletes an individual fill; only the symbol link is set to null when its symbol goes. The table is emptied in two ways, both only after a successful export: the trade-log panel's Clear control, which the worker honours only while the log still holds the exported count, and a reset that asked to clear the log. Each row carries its own symbol string so the CSV export needs no lookup in the symbols table.
 
 | Column | Type | Meaning | Example |
 |---|---|---|---|
@@ -183,7 +183,7 @@ A file whose version differs from the code's is backed up and recreated on open.
 | FRED | `observations[].date, value` | the VIX tile; a dot means a missing value and is skipped |
 | alternative.me | `data[0].value, value_classification, timestamp` | the sentiment tile, rejected outside 0 to 100 |
 | Frankfurter | `rates.GBP` or `rates.GBP.ECB`, `date` | the FX view, rejected outside 0.01 to 100 |
-| Bank of England CSV | `IUDSOIA`, `IUDBEDR` columns with a date column | the UK-rates tile, the latest value per series |
+| Bank of England CSV | `IUDSOIA` (SONIA) and `IUDBEDR` (Bank Rate) columns with a date column | the UK-rates tile, the latest value per series |
 
 Stock marks between polls are turned into one-minute, one-hour and one-day bars by `data/sampled_bars.py`: a mark opens a bucket at the period boundary, later marks update the high, low and close, and the bucket closes when a mark arrives in the next period.
 
@@ -236,6 +236,6 @@ The window writes three more files, each self-contained so it reads back without
 | as_of | the date of the newest data the figure used |
 | note | why a value is empty, or what a figure was built from, for example which stress legs came from constants |
 
-The window column holds four different figures. The analytics rows carry the analytics window, 250 trading days unless `--window` says otherwise. The three correlation rows carry 90 (`config.CORRELATION_WINDOW`) and the six backtest rows carry 250 (`config.RISK_WINDOW`), whatever `--window` was. The two volatility rows carry the configured 30 value-history returns (`config.VOLATILITY_WINDOW`) even when the history holds fewer. The column is empty on the portfolio_value, cash, positions_value, mark, exposure, P&L, concentration, stress, drawdown and value_samples rows.
+The window column holds four different figures. The analytics rows carry the analytics window, 250 trading days unless `--window` says otherwise. The three correlation rows carry 90 (`config.CORRELATION_WINDOW`) and the six backtest rows carry 250 (`config.RISK_WINDOW`), whatever `--window` was. The two volatility rows carry the configured 30 value-history returns (`config.VOLATILITY_WINDOW`) even when the history holds fewer. The column is empty on the portfolio_value, cash, positions_value, mark, exposure, concentration, stress, drawdown and value_samples rows, and on the three P&L rows in USD; `pnl_to_var` carries the analytics window, because its VaR leg does.
 
 The report values positions at the last cached daily close rather than a live quote; the portfolio value, positions value, mark and unrealised P&L rows say so in their basis column, and the figures built on them (exposure, concentration, the stress replays, the P&L ratios) inherit that mark.

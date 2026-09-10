@@ -54,12 +54,36 @@ def test_remove_fired_alert_keeps_others_one_shot(tmp_path):
     w.stop()
 
 
+def test_a_failed_delete_keeps_the_alert_on_screen(tmp_path):
+    w = _worker(tmp_path)
+    a1 = _arm(w, 100.0)
+
+    def boom(_id):
+        raise RuntimeError("db down")
+    w._repo.remove_alert = boom
+    w.remove_alert(a1)
+    assert [s.id for s in w._alerts] == [a1]      # the row is still armed on disk, so it stays listed
+    w.stop()
+
+
 def test_remove_alert_missing_id_is_safe(tmp_path):
     w = _worker(tmp_path)
     a1 = _arm(w, 10.0)
     w.remove_alert(999999)                                    # unknown id must not raise
     assert [s.id for s in w._alerts] == [a1]
     w.stop()
+
+
+def test_a_failed_delete_can_be_retried():
+    from pathlib import Path as _P
+    src = (_P(__file__).resolve().parents[1] / "mahad" / "ui" / "main_window.py").read_text(encoding="utf-8")
+    delete = src.split("def _on_alert_delete", 1)[1].split("\n    @Slot", 1)[0]
+    assert "self._pending_delete.setdefault(" in delete          # a repeat click is harmless
+    assert "unread_after_delete(" not in delete                  # never decremented on the click
+    ready = src.split("def _on_alerts_ready", 1)[1].split("\n    @Slot", 1)[0]
+    assert "gone = [i for i in self._pending_delete if i not in listed]" in ready
+    assert "self._unread = unread_after_delete(" in ready        # the badge waits for the row to go
+    assert "_deleting_alert_ids" not in src                      # no in-flight guard left to race
 
 
 def test_unread_after_delete_decrements_only_unseen_fired():

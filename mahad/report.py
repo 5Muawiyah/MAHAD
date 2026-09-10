@@ -10,9 +10,11 @@ from urllib.parse import quote
 from pathlib import Path
 from typing import Optional, Sequence
 
+from sqlalchemy.exc import OperationalError
+
 from mahad import config
 from mahad.data.repository import (CONTEXT_KEY, RISK_TIMEFRAME_KEY, SECTORS_KEY,
-                                   MahadRepository)
+                                   MahadRepository, MissingSchema)
 from mahad.data.source import is_crypto_symbol
 from mahad.engine.analytics import backtest_summary, sector_map, stress_rows
 from mahad.engine import returns as eng_returns
@@ -52,6 +54,14 @@ def open_read_only(path: Path) -> MahadRepository:
         raise ReportError(f"no database at {path}")
     try:
         return MahadRepository(read_only_url(path), create_tables=False)
+    except MissingSchema:
+        raise ReportError(f"{path} is not a MAHAD database") from None
+    except OperationalError as exc:
+        # a missing table or an unreadable header is the wrong file; a lock or an I/O error is not
+        text = str(exc.orig) if exc.orig is not None else str(exc)
+        if "no such table" in text or "not a database" in text:
+            raise ReportError(f"{path} is not a MAHAD database") from None
+        raise ReportError(f"could not open {path} read-only: {text}") from None
     except Exception as exc:
         raise ReportError(f"could not open {path} read-only: {exc}") from None
 
@@ -166,7 +176,9 @@ def build_rows(repo: MahadRepository, *, confidence: float = 0.95,
     rf_daily = eng_returns.rf_daily_from_annual_pct(rf_annual)
     sharpe = eng_rm.sharpe(rets, rf_daily) if rf_daily is not None else None
     daily("sharpe_annual", sharpe.annualised if sharpe else None, "ratio",
-          f"mean excess / sd excess (ddof 1) x sqrt(252); rf {rf_annual}% Treasury 3M par yield",
+          ("mean excess / sd excess (ddof 1) x sqrt(252); "
+           + (f"rf {rf_annual}% Treasury 3M par yield" if rf_annual is not None
+              else "no risk-free rate cached")),
           "" if rf_daily is not None else "needs the Treasury 3M yield the app caches after its first fetch")
     sortino = eng_rm.sortino(rets)
     daily("sortino_annual", sortino.annualised if sortino else None, "ratio",
@@ -344,7 +356,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         help="VaR confidence as a fraction (default %(default)s); the 99%% "
                              "backtest and the 97.5%% expected shortfall stay fixed")
     parser.add_argument("--window", type=int, default=config.RISK_WINDOW,
-                        help="trading days in the analytics window (default %(default)s)")
+                        help="trading days in the analytics window (default %(default)s); "
+                             "the Basel backtest stays at 250")
     args = parser.parse_args(argv)
     if not 0.0 < args.confidence < 1.0:
         parser.error("--confidence must lie strictly between 0 and 1")

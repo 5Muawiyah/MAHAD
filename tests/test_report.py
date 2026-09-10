@@ -90,6 +90,7 @@ def test_rows_say_when_data_is_missing(tmp_path):
     finally:
         repo.close()
     assert by["sharpe_annual"].value is None and "Treasury" in by["sharpe_annual"].note
+    assert "None" not in by["sharpe_annual"].basis            # no repr leaks into the basis text
     assert by["backtest_zone"].value is None and "no observations" in by["backtest_zone"].note
     assert by["stress_COVID_crash"].note.startswith("constant legs")
 
@@ -148,6 +149,41 @@ def test_the_report_opens_a_database_that_is_not_in_wal_mode(tmp_path):
     finally:
         repo.close()
     assert {r.metric for r in rows} >= {"portfolio_value", "var_hist"}
+
+
+def test_a_database_that_is_not_mahads_gives_a_plain_message(tmp_path):
+    import sqlite3
+    other = tmp_path / "other.db"
+    con = sqlite3.connect(other)
+    con.execute("CREATE TABLE unrelated (id INTEGER)")            # a table, but not the schema row
+    con.close()
+    with pytest.raises(report.ReportError) as exc:
+        report.open_read_only(other)
+    assert str(exc.value) == f"{other} is not a MAHAD database"
+
+    empty = tmp_path / "empty.db"
+    empty.write_bytes(b"")                                        # no tables at all
+    with pytest.raises(report.ReportError) as exc:
+        report.open_read_only(empty)
+    assert str(exc.value) == f"{empty} is not a MAHAD database"
+
+
+def test_an_unreadable_file_is_not_called_a_wrong_database(tmp_path):
+    from sqlalchemy.exc import OperationalError
+    path = tmp_path / "book.db"
+    seed(path)
+    real = report.MahadRepository
+
+    def boom(*args, **kwargs):
+        raise OperationalError("SELECT 1", {}, Exception("database is locked"))
+
+    report.MahadRepository = boom
+    try:
+        with pytest.raises(report.ReportError) as exc:
+            report.open_read_only(path)
+    finally:
+        report.MahadRepository = real
+    assert "database is locked" in str(exc.value) and "not a MAHAD database" not in str(exc.value)
 
 
 def test_the_report_connection_cannot_write(tmp_path):

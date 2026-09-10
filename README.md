@@ -24,15 +24,15 @@ Readers who are not technical can start with the [plain-English overview](docs/o
 | [Verification](docs/verification.md) | the hand-worked answers the tests check the formulas against |
 | [Glossary](docs/glossary.md) | the terms, in plain English |
 
-MAHAD is a desktop risk tool that runs on live market data. The name, Multi-Asset Heuristic Analytics Dashboard, means several kinds of asset (shares and crypto), a bank risk team's rules of thumb, one screen. It charts stocks and crypto, runs a simulated USD portfolio with live profit and loss, and computes the market-risk figures described below. The portfolio is a simulation, so MAHAD holds no broker or trading credentials and never places a real order.
+MAHAD is a desktop risk tool that runs on live market data. Muawiyah Jahanzaib built it to show how the standard market-risk figures are produced and how each one can be checked, so it is made for analysis and learning rather than for trading. The name, Multi-Asset Heuristic Analytics Dashboard, means several kinds of asset (shares and crypto), the measures a bank's risk team reaches for by habit, one screen. It charts stocks and crypto, runs a simulated USD portfolio with live profit and loss, and computes the market-risk figures described below. The portfolio is a simulation, so MAHAD holds no broker or trading credentials and never places a real order.
 
 ## Highlights
 
-MAHAD puts a live price chart, a watchlist, a simulated portfolio and a risk panel in one window. The chart shows one symbol in bars, slices of time from one minute to one month. A symbol is the short code for a share, such as AAPL, or for a crypto pair such as BTC/USD, a coin priced in a currency. Three indicator lines go with it: two moving averages (smoothed lines of recent prices) over the price, and the RSI (relative strength index, a momentum gauge) beneath it.
+The chart draws one symbol's closing price in bars, each bar one slice of time from one minute to one month. A symbol is the short code for a share, such as AAPL, or for a crypto pair such as BTC/USD, a coin priced in a currency. Three indicator lines go with it: two moving averages (smoothed lines of recent prices) over the price, and the RSI (relative strength index, a momentum gauge) beneath it.
 
 Because the portfolio is simulated, a buy or sell order moves virtual USD only, and cash, positions (the shares and coins held) and profit and loss update at once.
 
-On the right, the risk panel computes the standard measures of how much the portfolio could lose on a bad day and how sure that estimate is, each defined in the [glossary](docs/glossary.md) and explained in the [overview](docs/overview.md). Market context tiles give the backdrop: US Treasury yields (what US government bonds pay) and the VIX index of expected market volatility (the typical size of a day's move, as a percentage). The other tiles carry the crypto Fear & Greed index (a daily sentiment score from 0, extreme fear, to 100, extreme greed) and the two UK rates, SONIA (the rate banks pay to borrow pounds from each other overnight) and the Bank Rate (the Bank of England's base rate). Alerts fire once when a price or indicator condition is met; a command palette lists every command with its shortcut.
+On the right, the risk panel carries the measures a bank's risk desk would read, each defined in the [glossary](docs/glossary.md) and explained in the [overview](docs/overview.md). Market context tiles give the backdrop: US Treasury yields (what US government bonds pay) and the VIX index of expected market volatility (the typical size of a day's move, as a percentage). The other tiles carry the crypto Fear & Greed index (a daily sentiment score from 0, extreme fear, to 100, extreme greed) and the two UK rates, SONIA (the rate banks pay to borrow pounds from each other overnight) and the Bank Rate (the Bank of England's base rate). Alerts fire once when a price or indicator condition is met; a command palette lists every command, with its shortcut where it has one.
 
 ## A closer look
 
@@ -46,7 +46,7 @@ The price chart carries a simple and an exponential moving average (SMA and EMA,
 
 <img src="docs/images/watchlist.png" alt="Watchlist" width="300" align="right">
 
-Follow stocks and crypto side by side; the badge counts them (five here, three in view). Each row shows the latest price, and clicking one makes it the active symbol on the chart. Crypto needs no key at all and updates around the clock, so a live BTC/USD chart appears within seconds of selecting it.
+Follow stocks and crypto side by side; the badge counts them (five here, three in view). Each row shows the latest price, and clicking one makes it the active symbol on the chart. Crypto needs no key and trades around the clock; the chart asks for a fresh price every five seconds.
 
 <br clear="all">
 
@@ -54,7 +54,7 @@ Follow stocks and crypto side by side; the badge counts them (five here, three i
 
 <img src="docs/images/risk-analytics.png" alt="Risk analytics panel" width="330" align="right">
 
-On the simulated portfolio the panel computes [Value-at-Risk](docs/glossary.md#value-at-risk-var) (VaR, the loss a bad day could reach, read from past days or from a bell curve), Expected Shortfall (the average loss on the days at or beyond it) and each position's share of the total risk (component VaR). Beta says how much the portfolio moves with the market, and the Sharpe and Sortino ratios give the return per unit of variation. A smoothed volatility (EWMA, an exponentially weighted moving average that leans on recent days) and concentration (how much sits in the largest positions) describe how the portfolio is spread. A correlation grid colours how closely the positions move together. A backtest counts how often losses breach the VaR and shows the result as the Basel traffic light (the international bank supervisors' green, yellow and red reading). The Kupiec test asks the same question statistically, and also flags a model that breaches too rarely; it sits in the note that appears when the mouse rests on the row. Replays of dated shocks such as the 2020 COVID crash show what past crises would have cost. Each block names the period it covers (its window), and each percentage says what it is a share of.
+The panel answers the question a risk desk asks all day about the simulated portfolio: how much could we lose if prices move against us, and how sure are we. The first is [Value-at-Risk](docs/glossary.md#value-at-risk-var) (VaR, the loss a bad day could reach) with [Expected Shortfall](docs/glossary.md#expected-shortfall-es) beyond it, each position's share of the total risk, and replays of dated shocks such as the 2020 COVID crash. The second is a backtest that counts how often losses breach the VaR, shown as the [Basel traffic light](docs/glossary.md#basel-traffic-light), with the [Kupiec test](docs/glossary.md#kupiec-test) in the note that appears when the mouse rests on it. The rest of the panel describes reward and spread: [beta](docs/glossary.md#beta) against the market, the [Sharpe](docs/glossary.md#sharpe-ratio) and [Sortino](docs/glossary.md#sortino-ratio) ratios, a smoothed volatility ([EWMA](docs/glossary.md#ewma)), [concentration](docs/glossary.md#concentration) and a grid of how closely the positions move together. Every formula is written out in the [methodology note](docs/risk-methodology.md). Each block names the period it covers (its window), and each percentage says what it is a share of.
 
 <br clear="all">
 
@@ -84,19 +84,19 @@ Set a price or indicator alert; it fires once, raises a notification, and is lis
 
 <img src="docs/images/command-palette.png" alt="Command palette" width="420" align="right">
 
-Press Ctrl+Shift+P for a searchable, keyboard-driven list of every command, each shown with its shortcut.
+Press Ctrl+Shift+P for a searchable, keyboard-driven list of every command, with its shortcut shown where it has one.
 
 <br clear="all">
 
-## What this demonstrates
+## What it shows about the build
 
-The window is a PySide6 and Qt desktop application (Qt is the window toolkit and PySide6 its Python form) whose dark colour scheme meets the AA level of the Web Content Accessibility Guidelines (WCAG) for the contrast between text and its background. A missing or rejected key shows a message naming the source rather than a crash. Every risk formula is stated in [docs/risk-methodology.md](docs/risk-methodology.md) and checked against the hand-worked answers in [docs/verification.md](docs/verification.md), and the test suite runs with no window open on every change sent to GitHub, as the badge above shows.
+The window is a PySide6 and Qt desktop application (Qt is the window toolkit and PySide6 its Python form) whose dark colour scheme meets the AA level of the Web Content Accessibility Guidelines (WCAG) for the contrast between text and its background. A missing or rejected key shows a message naming the source rather than a crash. Every risk formula is stated in [docs/risk-methodology.md](docs/risk-methodology.md) and checked against the hand-worked answers in [docs/verification.md](docs/verification.md), and the test suite runs with no window open on every change pushed to main and on every pull request, as the badge above shows.
 
 ## How it is built
 
 <p align="center"><img src="docs/images/architecture.svg" alt="The four layers, the providers and the database" width="100%"></p>
 
-The screen asks, a background thread does the work and reports back; a thread is a line of work that runs alongside the window's own. The window, the ui layer (user interface), renders and sends intents, requests such as add a symbol or place an order. One background worker thread fetches, computes and writes. The engine does the calculations in plain Python with no Qt, so the tests call it directly. The data layer wraps each of the eight providers (the market data sources) in an adapter, a small module that talks to one provider and turns a failed fetch into a message, and it owns the SQLite database, which lives in one file. Each layer calls only the one below it, from the window down to the data layer, and the worker hands complete snapshots (the whole picture the window shows) back through Qt signals, the toolkit's messages between threads. The [technical guide](docs/architecture.md) has the diagrams and a map of the code's files.
+The screen asks, a background thread does the work and reports back; a thread is a line of work that runs alongside the window's own. The window is the ui layer, short for user interface. It draws the screen and sends intents, which are requests such as add a symbol or place an order. One background worker thread fetches, computes and writes. The engine does the calculations in plain Python with no Qt, so the tests call it directly. The data layer reaches all eight providers (the market data sources) through code that turns a failed fetch into a message: an adapter module each for the three price feeds, and one module of small functions for the five reference-data sources. It also owns the SQLite database, which lives in one file. Each layer calls only the one below it, from the window down to the data layer, and the worker hands complete snapshots (the whole picture the window shows) back through Qt signals, the toolkit's messages between threads. The [technical guide](docs/architecture.md) has the diagrams and a map of the code's files.
 
 ## Report export
 
