@@ -1,5 +1,4 @@
-# a failure here is a real bug (flag to the owner) or a wrong property - never
-# "fix" it by changing the engine
+# property-based checks of the ledger, the value-history metrics, the normalisers and the validators
 from __future__ import annotations
 
 import csv
@@ -104,10 +103,8 @@ def test_volatility_matches_statistics_stdev(returns):
     ref = statistics.stdev(used) * 100.0
     assert res.defined and res.n_returns == len(used)
     assert math.isclose(res.per_period_pct, ref, rel_tol=1e-9, abs_tol=1e-12)
-    # abs_tol mirrors the per-period assert above: the engine's numeric stdev
-    # leaves ~1e-15 cancellation noise on identical inputs where the exact
-    # statistics.stdev reference returns 0.0, and a pure rel_tol can never
-    # match a 0 expectation. Test-only tolerance; the locked maths are untouched.
+    # abs_tol absorbs the ~1e-15 cancellation noise the engine's stdev leaves on identical inputs, where the
+    # exact statistics.stdev reference returns 0.0 and no rel_tol can match
     assert math.isclose(res.annualised_pct, (ref / 100.0) * math.sqrt(365) * 100.0,
                         rel_tol=1e-9, abs_tol=1e-10)
 
@@ -257,7 +254,7 @@ def test_committed_sample_csv_reproduces():
     assert first.startswith("# starting_cash,")
     starting = Decimal(first.split(",", 1)[1])
     rows = list(csv.DictReader(io.StringIO(rest)))
-    assert rows, "the artifact must contain at least one fill"
+    assert rows, "the artefact must contain at least one fill"
     cash = starting
     realised_total = Decimal("0")
     for r in rows:
